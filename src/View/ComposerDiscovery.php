@@ -59,7 +59,8 @@ class ComposerDiscovery
                 continue;
             }
 
-            $class = $this->namespace . $file->getBasename('.php');
+            $relative = $this->relativePath($this->path, $file->getPathname());
+            $class    = $this->namespace . str_replace(['/', '.php'], ['\\', ''], $relative);
 
             if (!class_exists($class)) {
                 continue;
@@ -81,6 +82,14 @@ class ComposerDiscovery
         }
 
         return $map;
+    }
+
+    protected function relativePath(string $base, string $file): string
+    {
+        $base = rtrim(str_replace('\\', '/', $base), '/') . '/';
+        $file = str_replace('\\', '/', $file);
+
+        return str_starts_with($file, $base) ? substr($file, strlen($base)) : basename($file);
     }
 
     protected function writeCache(array $map): void

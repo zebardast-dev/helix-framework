@@ -50,11 +50,11 @@ class ComponentDiscovery
 
         foreach ($iterator as $file) {
 
-            if ($file->getExtension() !== 'php') {
+            if (!$file->isFile() || $file->getExtension() !== 'php') {
                 continue;
             }
 
-            $relative = str_replace($path . DIRECTORY_SEPARATOR, '', $file->getPathname());
+            $relative = static::relativePath($path, $file->getPathname());
             $class    = $namespace . str_replace(['/', '.php'], ['\\', ''], $relative);
             $alias    = static::generateAlias($relative);
 
@@ -62,6 +62,18 @@ class ComponentDiscovery
         }
 
         return $components;
+    }
+
+    /**
+     * SplFileInfo joins with DIRECTORY_SEPARATOR while the configured paths use
+     * forward slashes, so both sides are normalised before comparing.
+     */
+    protected static function relativePath(string $base, string $file): string
+    {
+        $base = rtrim(str_replace('\\', '/', $base), '/') . '/';
+        $file = str_replace('\\', '/', $file);
+
+        return str_starts_with($file, $base) ? substr($file, strlen($base)) : basename($file);
     }
 
     protected static function writeCache(array $components): void
