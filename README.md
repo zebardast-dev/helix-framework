@@ -14,6 +14,9 @@ Built on Laravel's Illuminate components — Blade templating, dependency inject
 - WordPress 6.0+
 - Composer
 
+Builds against Illuminate 10, 11 or 12. Composer resolves the newest set your
+PHP allows: 8.1 lands on Illuminate 10, 8.2 and up on Illuminate 12.
+
 ## Installation
 
 ```bash
@@ -58,14 +61,13 @@ run when `WP_DEBUG` is off or the environment resolves to production/staging.
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). The current release fixes a stored XSS flaw
-present in every 1.0.x version.
+See [CHANGELOG.md](CHANGELOG.md). Version 1.1.0 fixes a stored XSS flaw present
+in every 1.0.x release — upgrade if you are still on one of those.
 
 ## Documentation
 
-Welcome to the HelixPress documentation.
-
-The full documentation is currently being prepared. In the meantime, you can use the official docs portal below to explore the available guides and topics.
+Full documentation is still being written. The portal below carries the guides
+that exist so far.
 
 **Official Documentation:**  
 [https://helix.runflare.run/](https://helix.runflare.run/)
@@ -88,7 +90,7 @@ The full documentation is currently being prepared. In the meantime, you can use
 
 ## Credits
 
-HelixPress was developed through a human-AI collaborative workflow.
+Helix Framework was developed through a human-AI collaborative workflow.
 
 - **Architecture & Product Direction:** Mostafa Zebardast
 - **Idea & Research:** Mostafa Zebardast ([@zebardast-dev](https://github.com/zebardast-dev)), Amirhossein Zebardast ([@amirz-dev](https://github.com/amirz-dev))
