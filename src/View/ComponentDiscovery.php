@@ -2,7 +2,6 @@
 
 namespace Helix\View;
 
-use Illuminate\Filesystem\Filesystem;
 use Illuminate\View\Compilers\BladeCompiler;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -23,10 +22,10 @@ class ComponentDiscovery
 
     protected static function loadComponents(): array
     {
-        $cache = static::cachePath();
+        $cached = DiscoveryCache::read(static::cachePath());
 
-        if (file_exists($cache)) {
-            return require $cache;
+        if ($cached !== null) {
+            return $cached;
         }
 
         $components = static::discover();
@@ -67,11 +66,7 @@ class ComponentDiscovery
 
     protected static function writeCache(array $components): void
     {
-        $cache = static::cachePath();
-
-        (new Filesystem())->ensureDirectoryExists(dirname($cache));
-
-        file_put_contents($cache, '<?php return ' . var_export($components, true) . ';');
+        DiscoveryCache::write(static::cachePath(), $components);
     }
 
     protected static function cachePath(): string
@@ -95,10 +90,6 @@ class ComponentDiscovery
 
     public static function clearCache(): void
     {
-        $cache = static::cachePath();
-
-        if (file_exists($cache)) {
-            unlink($cache);
-        }
+        DiscoveryCache::forget(static::cachePath());
     }
 }

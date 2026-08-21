@@ -30,10 +30,10 @@ class ComposerDiscovery
 
     protected function loadCache(): array
     {
-        $cache = $this->cachePath();
+        $cached = DiscoveryCache::read($this->cachePath());
 
-        if (file_exists($cache)) {
-            return require $cache;
+        if ($cached !== null) {
+            return $cached;
         }
 
         $map = $this->discover();
@@ -85,10 +85,7 @@ class ComposerDiscovery
 
     protected function writeCache(array $map): void
     {
-        file_put_contents(
-            $this->cachePath(),
-            '<?php return ' . var_export($map, true) . ';'
-        );
+        DiscoveryCache::write($this->cachePath(), $map);
     }
 
     protected function cachePath(): string
