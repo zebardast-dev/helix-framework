@@ -156,9 +156,15 @@ class Assets
         if (!isset(self::$scriptAttrs[$handle])) return $tag;
 
         foreach (self::$scriptAttrs[$handle] as $attr => $val) {
+            $attr = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) $attr);
+
+            if ($attr === '') {
+                continue;
+            }
+
             $tag = $val === true
                 ? str_replace('<script ', "<script {$attr} ", $tag)
-                : str_replace('<script ', "<script {$attr}=\"{$val}\" ", $tag);
+                : str_replace('<script ', '<script ' . $attr . '="' . esc_attr((string) $val) . '" ', $tag);
         }
 
         return $tag;
@@ -167,11 +173,16 @@ class Assets
     public function printPreloads(): void
     {
         foreach (self::$preloads as $preload) {
-            $url  = asset($preload['src']);
-            $html = '<link rel="preload" href="' . $url . '" as="' . $preload['as'] . '"';
+            $url = esc_url(asset($preload['src']));
 
-            if (!empty($preload['type']))       $html .= ' type="' . $preload['type'] . '"';
-            if (!empty($preload['crossorigin'])) $html .= ' crossorigin="' . $preload['crossorigin'] . '"';
+            if ($url === '') {
+                continue;
+            }
+
+            $html = '<link rel="preload" href="' . $url . '" as="' . esc_attr($preload['as']) . '"';
+
+            if (!empty($preload['type']))        $html .= ' type="' . esc_attr($preload['type']) . '"';
+            if (!empty($preload['crossorigin'])) $html .= ' crossorigin="' . esc_attr($preload['crossorigin']) . '"';
 
             echo $html . ">\n";
         }
