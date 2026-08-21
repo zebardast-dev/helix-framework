@@ -56,6 +56,11 @@ Keeping `.env` outside the document root and pointing the theme at it is safer
 still. The Inspector is limited to users with `manage_options` and refuses to
 run when `WP_DEBUG` is off or the environment resolves to production/staging.
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md). The current release fixes a stored XSS flaw
+present in every 1.0.x version.
+
 ## Documentation
 
 Welcome to the HelixPress documentation.
