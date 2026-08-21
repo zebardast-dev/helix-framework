@@ -92,6 +92,14 @@ if (!function_exists('image_url')) {
 if (!function_exists('svg')) {
     function svg(string $name): string
     {
+        // Dots are stripped entirely, so no traversal sequence can survive.
+        $name = preg_replace('#[^A-Za-z0-9_\-/]#', '', str_replace('\\', '/', $name));
+        $name = trim(preg_replace('#/+#', '/', $name), '/');
+
+        if ($name === '') {
+            return '';
+        }
+
         $container = Container::getInstance();
 
         // Use the injected basePath when available (Framework::create() path)
