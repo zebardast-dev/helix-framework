@@ -36,6 +36,21 @@ See [`helix-starter/CONTRIBUTING.md`](../helix-starter/CONTRIBUTING.md) for the 
 composer dump-autoload
 ```
 
+## Tests
+
+```bash
+composer install
+composer test
+```
+
+The suite runs without a WordPress install: `tests/bootstrap.php` defines
+`ABSPATH` and `tests/stubs.php` provides the few WordPress functions the units
+under test reach. Anything needing a real WordPress runtime is out of scope
+here — keep those units thin enough to test in isolation.
+
+`tests/Media/SvgHandlerTest.php` is the upload sanitiser's payload list. Add a
+row to its data provider for every new bypass rather than a separate test.
+
 ## Key Classes
 
 | Class | Responsibility |
@@ -48,5 +63,6 @@ composer dump-autoload
 | `View\ComponentDiscovery` | Blade component auto-registration |
 | `View\ComposerDiscovery` | View composer auto-registration |
 | `Template\Hierarchy` | WordPress template → Blade view resolver |
+| `View\DiscoveryCache` | Atomic read/write of the generated discovery maps |
 | `Console\Kernel` | CLI command dispatcher |
 | `Inspector\Inspector` | Debug panel (gated by `inspector.enabled`) |
