@@ -3,8 +3,11 @@
 use Helix\Query\QueryBuilder;
 use Illuminate\Container\Container;
 
+// Autoloaded through composer's "files" entry, so this runs on every request
+// that loads the autoloader. Returning leaves the helpers undefined outside
+// WordPress; exiting here would kill any CLI or test process instead.
 if (!defined('ABSPATH')) {
-    exit;
+    return;
 }
 
 if (!function_exists('app')) {
