@@ -7,6 +7,30 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-08-22
+
+### Changed
+
+- `illuminate/*` constraints widened to `^10.0 || ^11.0 || ^12.0`. Laravel 10 no
+  longer receives security fixes, and the old constraint pinned every consumer
+  to it. Nothing is dropped: 11 and 12 require PHP 8.2, so a PHP 8.1 install
+  still resolves to illuminate 10. No source changes were needed — the suite
+  passes unmodified against 10.49, 11.51 and 12.67.
+- The README called the project Helix Framework in the title and HelixPress
+  under Documentation and Credits; it now uses one name throughout.
+
+### Added
+
+- Coverage for the Blade bootstrap, taking the suite from 108 to 120 tests.
+  `Framework::bootBlade()` wires Illuminate's view stack by hand rather than
+  through a service provider, which makes it the part most exposed to an
+  Illuminate upgrade, and nothing covered it. Components whose `render()`
+  returns a raw template string are pinned as unsupported — that path resolves
+  `config` out of the container, which `bootBlade()` does not bind.
+- A CI job pinning the lowest dependency set on current PHP, so illuminate 10
+  stays covered now that "highest" resolves to illuminate 12 from PHP 8.2 up.
+- `CHANGELOG.md`.
+
 ## [1.1.0] - 2026-08-22
 
 Security release. **All 1.0.x versions are affected** by a stored XSS flaw in the
@@ -60,20 +84,10 @@ SVG upload sanitizer.
   WordPress. As an autoload `files` entry it killed every CLI script, static
   analysis run and test process before its own bootstrap.
 
-### Changed
-
-- `illuminate/*` constraints widened to `^10.0 || ^11.0 || ^12.0`. Laravel 10 no
-  longer receives security fixes, and the old constraint pinned every consumer
-  to it. Nothing is dropped: 11 and 12 require PHP 8.2, so a PHP 8.1 install
-  still resolves to illuminate 10. No source changes were needed — the suite
-  passes unmodified against 10.49, 11.51 and 12.67.
-
 ### Added
 
-- PHPUnit suite — 120 tests, no WordPress install required. Run `composer test`.
-  Covers the Blade bootstrap end to end, which had no coverage at all and is the
-  part most exposed to an Illuminate upgrade.
-- CI across PHP 8.1–8.4 with lowest-dependency jobs and a Windows job, plus a
+- PHPUnit suite — 108 tests, no WordPress install required. Run `composer test`.
+- CI across PHP 8.1–8.4 with a lowest-dependency job and a Windows job, plus a
   weekly dependency audit.
 - `Helix\View\DiscoveryCache` for atomic reads and writes of the generated maps.
 
@@ -144,7 +158,8 @@ Initial release.
 - Inspector debug panel with performance, query, view, SEO, error, hook and
   environment collectors.
 
-[Unreleased]: https://github.com/zebardast-dev/helix-framework/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/zebardast-dev/helix-framework/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/zebardast-dev/helix-framework/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/zebardast-dev/helix-framework/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/zebardast-dev/helix-framework/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/zebardast-dev/helix-framework/compare/v1.0.1...v1.0.2
