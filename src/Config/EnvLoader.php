@@ -34,11 +34,11 @@ class EnvLoader
                 }
             }
 
-            // Server/system env vars take priority
+            // Server/system env vars take priority. Values stay out of $_SERVER
+            // because it is dumped by phpinfo() and most error handlers.
             if (getenv($key) === false) {
                 putenv("{$key}={$value}");
-                $_ENV[$key]    = $value;
-                $_SERVER[$key] = $value;
+                $_ENV[$key] = $value;
             }
         }
     }
