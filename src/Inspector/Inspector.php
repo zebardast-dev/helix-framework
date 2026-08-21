@@ -73,18 +73,29 @@ class Inspector
         // Safety net: never run if WP_DEBUG is off (catches misconfigured production)
         if (!defined('WP_DEBUG') || !WP_DEBUG) return false;
 
-        // Safety net: block only if WP_ENVIRONMENT_TYPE is explicitly set to production/staging
-        if (defined('WP_ENVIRONMENT_TYPE') && function_exists('wp_get_environment_type')) {
-            $env = wp_get_environment_type();
-            if (in_array($env, ['production', 'staging'], true)) return false;
+        // wp_get_environment_type() also reads the env var and defaults to
+        // 'production', so it must be consulted even when the constant is unset.
+        if (function_exists('wp_get_environment_type')
+            && in_array(wp_get_environment_type(), ['production', 'staging'], true)) {
+            return false;
         }
 
         return true;
     }
 
+    /**
+     * The panel exposes queries, plugin versions and server details, so output
+     * is limited to administrators. Checked at render time because the current
+     * user is not resolved yet when boot() runs.
+     */
+    protected static function canView(): bool
+    {
+        return function_exists('current_user_can') && current_user_can('manage_options');
+    }
+
     public static function render(): void
     {
-        if (!static::$booted) return;
+        if (!static::$booted || !static::canView()) return;
 
         $now = microtime(true);
 
@@ -113,7 +124,7 @@ class Inspector
             ? file_get_contents($assetsDir . 'inspector.js')
             : '';
 
-        $json = wp_json_encode($data);
+        $json = wp_json_encode($data) ?: '{}';
 
         echo "\n<!-- Helix Inspector -->\n";
         echo '<div id="hxi-root">';
