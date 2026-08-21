@@ -98,7 +98,6 @@ class Framework
      *   app.post_types       — post type classes registered on 'init'
      *   app.providers        — classes with ->register() called on after_setup_theme
      *   app.on_switch_theme  — class with static ::run() called on after_switch_theme
-     *   app.modules          — optional module flags (elementor, woocommerce, …)
      *   inspector.*          — Inspector panel config
      */
     protected static function bootServices(Application $app): void
@@ -152,11 +151,6 @@ class Framework
         // Inspector (gated by config + WP_DEBUG, never in production)
         if (config('inspector.enabled', false)) {
             \Helix\Inspector\Inspector::boot(config('inspector.collectors', []));
-        }
-
-        // Optional Elementor module
-        if (config('app.modules.elementor.enabled', false) && did_action('elementor/loaded')) {
-            $app->make(\Helix\Modules\Elementor\Elementor::class);
         }
     }
 
