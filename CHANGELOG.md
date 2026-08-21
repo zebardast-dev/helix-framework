@@ -7,6 +7,15 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+
+- `illuminate/*` constraints widened to `^10.0 || ^11.0 || ^12.0`. Laravel 10 is
+  no longer receiving security fixes, and pinning consumers to it was the
+  largest remaining risk in the dependency set. Nothing is dropped: 11 and 12
+  require PHP 8.2, so a PHP 8.1 install still resolves to illuminate 10. No
+  source changes were needed — the suite passes unmodified on all three major
+  versions, and CI now covers illuminate 10 and 12 on current PHP.
+
 ## [1.1.0] - 2026-08-22
 
 Security release. **All 1.0.x versions are affected** by a stored XSS flaw in the

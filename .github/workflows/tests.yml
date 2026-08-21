@@ -29,8 +29,14 @@ jobs:
         os: [ubuntu-latest]
         dependencies: [highest]
         include:
-          # composer.json allows illuminate ^10.0 — prove the floor still works.
+          # illuminate is allowed at ^10 || ^11 || ^12, and 11+ needs PHP 8.2,
+          # so "highest" resolves to illuminate 10 on 8.1 and to 12 from 8.2 up.
+          # These two jobs pin the corners that leaves uncovered: the oldest
+          # allowed dependency set, and illuminate 10 on a current PHP.
           - php: '8.1'
+            os: ubuntu-latest
+            dependencies: lowest
+          - php: '8.4'
             os: ubuntu-latest
             dependencies: lowest
           # Development happens on Windows, deployment does not. Path handling
