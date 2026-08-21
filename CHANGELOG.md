@@ -7,15 +7,6 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
-### Changed
-
-- `illuminate/*` constraints widened to `^10.0 || ^11.0 || ^12.0`. Laravel 10 is
-  no longer receiving security fixes, and pinning consumers to it was the
-  largest remaining risk in the dependency set. Nothing is dropped: 11 and 12
-  require PHP 8.2, so a PHP 8.1 install still resolves to illuminate 10. No
-  source changes were needed — the suite passes unmodified on all three major
-  versions, and CI now covers illuminate 10 and 12 on current PHP.
-
 ## [1.1.0] - 2026-08-22
 
 Security release. **All 1.0.x versions are affected** by a stored XSS flaw in the
@@ -69,10 +60,20 @@ SVG upload sanitizer.
   WordPress. As an autoload `files` entry it killed every CLI script, static
   analysis run and test process before its own bootstrap.
 
+### Changed
+
+- `illuminate/*` constraints widened to `^10.0 || ^11.0 || ^12.0`. Laravel 10 no
+  longer receives security fixes, and the old constraint pinned every consumer
+  to it. Nothing is dropped: 11 and 12 require PHP 8.2, so a PHP 8.1 install
+  still resolves to illuminate 10. No source changes were needed — the suite
+  passes unmodified against 10.49, 11.51 and 12.67.
+
 ### Added
 
-- PHPUnit suite — 108 tests, no WordPress install required. Run `composer test`.
-- CI across PHP 8.1–8.4 with a lowest-dependency job and a Windows job, plus a
+- PHPUnit suite — 120 tests, no WordPress install required. Run `composer test`.
+  Covers the Blade bootstrap end to end, which had no coverage at all and is the
+  part most exposed to an Illuminate upgrade.
+- CI across PHP 8.1–8.4 with lowest-dependency jobs and a Windows job, plus a
   weekly dependency audit.
 - `Helix\View\DiscoveryCache` for atomic reads and writes of the generated maps.
 
