@@ -29,6 +29,31 @@ $app = Helix\Framework::create(__DIR__);
 
 See [helix-starter](https://github.com/zebardast-dev/helix-starter) for a full working theme example.
 
+## Security
+
+The theme directory is served over HTTP, so anything the framework reads or
+writes inside it must be blocked at the web server level.
+
+Helix drops a deny rule and an empty `index.php` into `storage/cache/` on boot,
+which covers Apache. **`.env` is not covered** — it holds credentials and must
+be denied explicitly:
+
+```nginx
+# nginx
+location ~ /\.env { deny all; }
+```
+
+```apache
+# Apache — theme root .htaccess
+<Files ".env">
+    Require all denied
+</Files>
+```
+
+Keeping `.env` outside the document root and pointing the theme at it is safer
+still. The Inspector is limited to users with `manage_options` and refuses to
+run when `WP_DEBUG` is off or the environment resolves to production/staging.
+
 ## Documentation
 
 Welcome to the HelixPress documentation.

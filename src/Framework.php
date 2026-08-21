@@ -197,11 +197,14 @@ class Framework
     protected static function bootBlade(Application $app): void
     {
         $viewsPath = $app->make('helix.views_path');
-        $cachePath = $app->make('helix.cache_path') . '/views';
+        $cacheRoot = $app->make('helix.cache_path');
+        $cachePath = $cacheRoot . '/views';
 
         $filesystem = new Filesystem();
         $filesystem->ensureDirectoryExists($cachePath);
         $app->instance('files', $filesystem);
+
+        static::protectDirectory($cacheRoot);
 
         $blade = new BladeCompiler($filesystem, $cachePath);
         $app->instance('blade.compiler', $blade);
@@ -220,6 +223,28 @@ class Framework
         $app->instance('view', $factory);
         $app->instance(\Illuminate\Contracts\View\Factory::class, $factory);
         $app->instance(Factory::class, $factory);
+    }
+
+    /**
+     * The cache lives inside the theme directory, which is served over HTTP.
+     * Compiled Blade templates and the discovery maps are executable PHP, so
+     * the directory gets a deny rule and an empty index.
+     */
+    protected static function protectDirectory(string $path): void
+    {
+        if (!is_dir($path)) {
+            return;
+        }
+
+        $rules = "Require all denied\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n";
+
+        foreach (['.htaccess' => $rules, 'index.php' => "<?php\n"] as $file => $contents) {
+            $target = $path . '/' . $file;
+
+            if (!file_exists($target)) {
+                @file_put_contents($target, $contents);
+            }
+        }
     }
 
     protected static function bootTemplate(Application $app): void
