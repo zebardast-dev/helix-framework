@@ -75,6 +75,15 @@ abstract class Command
         return $this->args[$index] ?? $default;
     }
 
+    /**
+     * Generated class names are interpolated into file paths and PHP source,
+     * so anything outside a bare identifier is rejected.
+     */
+    protected function validName(mixed $name): ?string
+    {
+        return is_string($name) && preg_match('/^[A-Za-z][A-Za-z0-9]*$/', $name) ? $name : null;
+    }
+
     protected function option(string $key, mixed $default = null): mixed
     {
         return $this->options[$key] ?? $default;

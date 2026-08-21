@@ -12,10 +12,10 @@ class MakeComposer extends Command
 
     public function handle(): int
     {
-        $name = $this->arg(0);
+        $name = $this->validName($this->arg(0));
 
         if (!$name) {
-            $this->error('Name argument is required.');
+            $this->error('A valid name is required (letters and digits only).');
             $this->comment('Usage: php helix make:composer <Name>');
             return 1;
         }

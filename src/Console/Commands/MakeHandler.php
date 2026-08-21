@@ -12,10 +12,10 @@ class MakeHandler extends Command
 
     public function handle(): int
     {
-        $name = $this->arg(0);
+        $name = $this->validName($this->arg(0));
 
         if (!$name) {
-            $this->error('Name argument is required.');
+            $this->error('A valid name is required (letters and digits only).');
             $this->comment('Usage: php helix make:handler <Name> [mime/type]');
             return 1;
         }
@@ -23,7 +23,10 @@ class MakeHandler extends Command
         $themeDir  = defined('THEME_DIR') ? THEME_DIR : getcwd();
         $className = ucfirst($name) . 'Handler';
         $ext       = strtolower($name);
-        $mimeType  = $this->arg(1) ?? "type/{$ext}";
+        $mimeType  = $this->arg(1);
+        $mimeType  = is_string($mimeType) && preg_match('#^[a-z0-9][a-z0-9!\#$&^_.+\-]*/[a-z0-9][a-z0-9!\#$&^_.+\-]*$#i', $mimeType)
+            ? $mimeType
+            : "type/{$ext}";
         $path      = "{$themeDir}/app/Media/Handlers/{$className}.php";
 
         $this->ensureDir(dirname($path));

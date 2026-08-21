@@ -12,7 +12,7 @@ class DbSeed extends Command
 
     public function handle(): int
     {
-        $name = $this->arg(0) ?? 'DatabaseSeeder';
+        $name = $this->validName($this->arg(0)) ?? 'DatabaseSeeder';
 
         if (!str_ends_with($name, 'Seeder')) {
             $name .= 'Seeder';
