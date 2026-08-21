@@ -120,14 +120,50 @@ class Hierarchy
         return array_unique($templates);
     }
 
+    /**
+     * Keyed on the resolved query context rather than the request URI, so the
+     * number of cache entries stays bound to the content and arbitrary query
+     * strings cannot flood the options table.
+     */
     protected function cacheKey(): string
     {
-        return md5(
-            (is_front_page() ? 'front' : '') .
-            (is_home() ? 'home' : '') .
-            (is_single() ? get_post_type() : '') .
-            (is_page() ? get_queried_object_id() : '') .
-            ($_SERVER['REQUEST_URI'] ?? '')
-        );
+        $parts  = [$this->context(), is_paged() ? 'paged' : ''];
+        $object = get_queried_object();
+
+        if ($object instanceof \WP_Post) {
+            $parts[] = $object->post_type;
+            $parts[] = $object->post_name;
+            $parts[] = (string) get_page_template_slug($object->ID);
+        } elseif ($object instanceof \WP_Term) {
+            $parts[] = $object->taxonomy;
+            $parts[] = $object->slug;
+        } elseif ($object instanceof \WP_User) {
+            $parts[] = $object->user_nicename;
+        } elseif ($object instanceof \WP_Post_Type) {
+            $parts[] = $object->name;
+        }
+
+        return md5(implode('|', $parts));
+    }
+
+    protected function context(): string
+    {
+        return implode(',', array_keys(array_filter([
+            'embed'      => is_embed(),
+            '404'        => is_404(),
+            'search'     => is_search(),
+            'front'      => is_front_page(),
+            'home'       => is_home(),
+            'privacy'    => is_privacy_policy(),
+            'page'       => is_page(),
+            'singular'   => is_singular(),
+            'pt_archive' => is_post_type_archive(),
+            'category'   => is_category(),
+            'tag'        => is_tag(),
+            'tax'        => is_tax(),
+            'author'     => is_author(),
+            'date'       => is_date(),
+            'archive'    => is_archive(),
+        ])));
     }
 }
