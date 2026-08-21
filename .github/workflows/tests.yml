@@ -1,0 +1,81 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  schedule:
+    # Weekly, so a new advisory against illuminate/* surfaces without a push.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }} · ${{ matrix.dependencies }} · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.2', '8.3', '8.4']
+        os: [ubuntu-latest]
+        dependencies: [highest]
+        include:
+          # composer.json allows illuminate ^10.0 — prove the floor still works.
+          - php: '8.1'
+            os: ubuntu-latest
+            dependencies: lowest
+          # Development happens on Windows, deployment does not. Path handling
+          # in the discovery classes has broken on this difference before.
+          - php: '8.4'
+            os: windows-latest
+            dependencies: highest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, libxml, mbstring
+          coverage: none
+
+      - run: composer validate --strict --no-check-lock
+
+      - uses: ramsey/composer-install@v3
+        with:
+          dependency-versions: ${{ matrix.dependencies }}
+
+      # PHPUnit never loads the WordPress-coupled classes, so this is the only
+      # check that they still parse on the oldest supported PHP.
+      - name: Lint every source file
+        shell: bash
+        run: |
+          find src tests -name '*.php' -print0 \
+            | xargs -0 -n1 -P4 php -d display_errors=stderr -l > /dev/null
+
+      - run: composer test
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - uses: ramsey/composer-install@v3
+
+      - run: composer audit --no-dev

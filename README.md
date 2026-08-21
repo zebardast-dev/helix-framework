@@ -2,6 +2,8 @@
 
 `zebardast-dev/helix-framework`
 
+[![tests](https://github.com/zebardast-dev/helix-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/zebardast-dev/helix-framework/actions/workflows/tests.yml)
+
 A config-driven WordPress framework for modern theme development.
 
 Built on Laravel's Illuminate components — Blade templating, dependency injection, service architecture, console commands, and a debug inspector — without leaving the WordPress ecosystem.
