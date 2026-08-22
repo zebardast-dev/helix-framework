@@ -103,12 +103,12 @@ class Framework
     protected static function bootServices(Application $app): void
     {
         // Core services (self-register via constructors)
-        foreach (config('app.services', []) as $service) {
+        foreach (static::existing(config('app.services', [])) as $service) {
             $app->make($service);
         }
 
         // File upload handlers
-        $handlers = config('app.upload_handlers', []);
+        $handlers = static::existing(config('app.upload_handlers', []));
         if (!empty($handlers)) {
             $uploader = $app->make(\Helix\Media\FileUploader::class);
             foreach ($handlers as $handlerClass) {
@@ -121,7 +121,7 @@ class Framework
         $postTypes = config('app.post_types', []);
         if (!empty($postTypes)) {
             add_action('init', static function () use ($app, $postTypes) {
-                foreach ($postTypes as $class) {
+                foreach (static::existing($postTypes) as $class) {
                     $app->make($class)->register();
                 }
                 // Flush rewrite rules only when the list changes
@@ -137,14 +137,15 @@ class Framework
         $providers = config('app.providers', []);
         if (!empty($providers)) {
             add_action('after_setup_theme', static function () use ($app, $providers) {
-                foreach ($providers as $provider) {
+                foreach (static::existing($providers) as $provider) {
                     $app->make($provider)->register();
                 }
             });
         }
 
         // One-time theme-switch handler (e.g. InitialSetup)
-        if ($onSwitch = config('app.on_switch_theme')) {
+        $onSwitch = config('app.on_switch_theme');
+        if ($onSwitch && static::existing([$onSwitch])) {
             add_action('after_switch_theme', [$onSwitch, 'run']);
         }
 
@@ -152,6 +153,30 @@ class Framework
         if (config('inspector.enabled', false)) {
             \Helix\Inspector\Inspector::boot(config('inspector.collectors', []));
         }
+    }
+
+    /**
+     * config/app.php names classes as strings, so one stale or mistyped entry
+     * used to abort the whole boot and take the site down. Unknown classes are
+     * skipped instead, and reported while debugging.
+     */
+    protected static function existing(array $classes): array
+    {
+        $found = [];
+
+        foreach ($classes as $class) {
+            if (is_string($class) && class_exists($class)) {
+                $found[] = $class;
+                continue;
+            }
+
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                error_log('[Helix] config/app.php refers to a class that does not exist: '
+                    . (is_string($class) ? $class : gettype($class)));
+            }
+        }
+
+        return $found;
     }
 
     // -------------------------------------------------------------------------

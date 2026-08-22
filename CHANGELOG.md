@@ -7,6 +7,20 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-08-22
+
+### Fixed
+
+- **A class named in `config/app.php` that no longer exists took the whole site
+  down.** `bootServices()` called `$app->make()` on every configured class name
+  without checking it resolves, so a single stale entry raised an uncaught
+  `BindingResolutionException` on every request. Removing `Theme\Sidebars` and
+  `Support\Cleanup` in 1.1.0 triggered exactly this for anyone whose theme still
+  listed them — helix-starter did. Unknown classes are now skipped, and logged
+  when `WP_DEBUG` is on. Behaviour is otherwise unchanged: the removed classes
+  had empty bodies. Applies to `services`, `providers`, `post_types`,
+  `upload_handlers` and `on_switch_theme`.
+
 ## [1.2.0] - 2026-08-22
 
 ### Changed
@@ -158,7 +172,8 @@ Initial release.
 - Inspector debug panel with performance, query, view, SEO, error, hook and
   environment collectors.
 
-[Unreleased]: https://github.com/zebardast-dev/helix-framework/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/zebardast-dev/helix-framework/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/zebardast-dev/helix-framework/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/zebardast-dev/helix-framework/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/zebardast-dev/helix-framework/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/zebardast-dev/helix-framework/compare/v1.0.2...v1.0.3
