@@ -10,12 +10,12 @@ Built on Laravel's Illuminate components — Blade templating, dependency inject
 
 ## Requirements
 
-- PHP 8.1+
+- PHP 8.2 or later (runtime tested on PHP 8.2.36 and 8.4.28)
 - WordPress 6.0+
 - Composer
 
-Builds against Illuminate 10, 11 or 12. Composer resolves the newest set your
-PHP allows: 8.1 lands on Illuminate 10, 8.2 and up on Illuminate 12.
+The version constraints allow Illuminate 10, 11 or 12. Composer selects a
+version compatible with your PHP runtime and its dependency security policy.
 
 ## Installation
 
