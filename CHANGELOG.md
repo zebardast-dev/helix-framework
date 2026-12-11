@@ -7,6 +7,10 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+
+- PHP 8.2 is now the minimum supported version.
+
 ## [1.2.1] - 2026-08-22
 
 ### Fixed
@@ -27,8 +31,8 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - `illuminate/*` constraints widened to `^10.0 || ^11.0 || ^12.0`. Laravel 10 no
   longer receives security fixes, and the old constraint pinned every consumer
-  to it. Nothing is dropped: 11 and 12 require PHP 8.2, so a PHP 8.1 install
-  still resolves to illuminate 10. No source changes were needed — the suite
+  to it. The older Illuminate line remained allowed in that release. No source
+  changes were needed — the suite
   passes unmodified against 10.49, 11.51 and 12.67.
 - The README called the project Helix Framework in the title and HelixPress
   under Documentation and Credits; it now uses one name throughout.
@@ -101,7 +105,7 @@ SVG upload sanitizer.
 ### Added
 
 - PHPUnit suite — 108 tests, no WordPress install required. Run `composer test`.
-- CI across PHP 8.1–8.4 with a lowest-dependency job and a Windows job, plus a
+- CI across multiple PHP versions with a lowest-dependency job and a Windows job, plus a
   weekly dependency audit.
 - `Helix\View\DiscoveryCache` for atomic reads and writes of the generated maps.
 
