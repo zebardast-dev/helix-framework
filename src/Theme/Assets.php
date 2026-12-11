@@ -58,7 +58,7 @@ class Assets
 
     public static function font(string $handle, string $path): static
     {
-        self::$fonts[$handle] = ['src' => $path, 'type' => 'font/woff2', 'attrs' => []];
+        self::$fonts[$handle] = ['src' => $path, 'type' => 'font/woff2', 'attrs' => [], 'conditions' => []];
         return static::builder($handle, 'font');
     }
 
@@ -71,6 +71,10 @@ class Assets
         if ($this->type === 'script') {
             self::$scripts[$this->handle]['conditions'] = array_merge(
                 self::$scripts[$this->handle]['conditions'], $conditions
+            );
+        } elseif ($this->type === 'font') {
+            self::$fonts[$this->handle]['conditions'] = array_merge(
+                self::$fonts[$this->handle]['conditions'], $conditions
             );
         } else {
             self::$styles[$this->handle]['conditions'] = array_merge(
@@ -107,6 +111,8 @@ class Assets
         if ($as && $src) {
             self::$preloads[] = [
                 'src'        => $src,
+                'asset_type' => $this->type,
+                'handle'     => $this->handle,
                 'as'         => $as,
                 'type'       => $as === 'font' ? 'font/woff2' : null,
                 'crossorigin'=> $as === 'font' ? 'anonymous'  : null,
@@ -131,10 +137,12 @@ class Assets
 
     public function enqueue(): void
     {
+        $dir = defined('HELIX_ASSETS_DIR') ? HELIX_ASSETS_DIR : (defined('ASSETS_DIR') ? ASSETS_DIR : '');
+
         foreach (self::$styles as $handle => $style) {
             if (!$this->shouldLoad($style['conditions'])) continue;
 
-            $path = defined('ASSETS_DIR') ? ASSETS_DIR . '/' . $style['src'] : '';
+            $path = $dir ? $dir . '/' . ltrim($style['src'], '/') : '';
             $ver  = $style['ver'] ?: ($path && file_exists($path) ? filemtime($path) : null);
 
             wp_enqueue_style($handle, asset($style['src']), $style['deps'], $ver, $style['media']);
@@ -143,7 +151,7 @@ class Assets
         foreach (self::$scripts as $handle => $script) {
             if (!$this->shouldLoad($script['conditions'])) continue;
 
-            $path = defined('ASSETS_DIR') ? ASSETS_DIR . '/' . $script['src'] : '';
+            $path = $dir ? $dir . '/' . ltrim($script['src'], '/') : '';
             $ver  = $script['ver'] ?: ($path && file_exists($path) ? filemtime($path) : null);
 
             wp_enqueue_script($handle, asset($script['src']), $script['deps'], $ver, $script['footer']);
@@ -173,7 +181,15 @@ class Assets
     public function printPreloads(): void
     {
         foreach (self::$preloads as $preload) {
-            $url = esc_url(asset($preload['src']));
+            $handle = $preload['handle'];
+            $definition = match ($preload['asset_type']) {
+                'style'  => self::$styles[$handle] ?? null,
+                'script' => self::$scripts[$handle] ?? null,
+                'font'   => self::$fonts[$handle] ?? null,
+                default  => null,
+            };
+            if (!$definition || !$this->shouldLoad($definition['conditions'])) continue;
+            $url = esc_url(asset($definition['src']));
 
             if ($url === '') {
                 continue;

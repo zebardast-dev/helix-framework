@@ -59,6 +59,10 @@ if (!function_exists('asset')) {
             return $container->make('helix.assets_uri') . '/' . ltrim($path, '/');
         }
 
+        if (defined('HELIX_ASSETS_URI')) {
+            return rtrim(HELIX_ASSETS_URI, '/') . '/' . ltrim($path, '/');
+        }
+
         if (defined('ASSETS_URI')) {
             return ASSETS_URI . '/' . ltrim($path, '/');
         }
