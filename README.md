@@ -8,20 +8,24 @@ A config-driven WordPress framework for modern theme development.
 
 Built on Laravel's Illuminate components — Blade templating, dependency injection, service architecture, console commands, and a debug inspector — without leaving the WordPress ecosystem.
 
-## Requirements
+## Requirements on `main`
 
-- PHP 8.2 or later (runtime tested on PHP 8.2.36 and 8.4.28)
+- PHP 8.2 or later
 - WordPress 6.0+
 - Composer
 
 The version constraints allow Illuminate 10, 11 or 12. Composer selects a
 version compatible with your PHP runtime and its dependency security policy.
 
-## Installation
+## Install a tagged release
+
+Run this from your theme directory. Helix Framework is a Composer library for themes, not a standalone WordPress plugin or theme to activate.
 
 ```bash
 composer require zebardast-dev/helix-framework
 ```
+
+This installs a compatible tagged release. Features and requirements already merged into `main` reach stable Composer installs only after a new tag is published. Check the [releases](https://github.com/zebardast-dev/helix-framework/releases) and [changelog](CHANGELOG.md) for the intended version.
 
 ## Usage
 
@@ -33,6 +37,19 @@ $app = Helix\Framework::create(__DIR__);
 ```
 
 See [helix-starter](https://github.com/zebardast-dev/helix-starter) for a full working theme example.
+
+## Verification
+
+From a fresh Framework checkout:
+
+```bash
+composer install
+composer check-platform-reqs
+composer audit --locked
+composer test
+```
+
+The merged PHP 8.2 change passed a clean Composer install, platform and security checks, and 129 PHPUnit tests (215 assertions) on PHP 8.2.36. After merging, the exact Framework and Starter source passed an activation, homepage, and single-post smoke test on WordPress 6.9.4 / PHP 8.2.36. These are test results, not a list of every supported server configuration.
 
 ## Security
 
@@ -66,27 +83,7 @@ in every 1.0.x release — upgrade if you are still on one of those.
 
 ## Documentation
 
-Full documentation is still being written. The portal below carries the guides
-that exist so far.
-
-**Official Documentation:**  
-[https://helix.runflare.run/](https://helix.runflare.run/)
-
-### Topics coming soon
-
-- Getting Started
-- Configuration
-- Blade Templates
-- Components
-- View Composers
-- Models and Queries
-- Assets
-- Custom Post Types
-- CLI and Seeders
-- Inspector
-- WooCommerce
-- Actions and Filters
-- File Uploads
+Start with the [Helix Starter quick start](https://github.com/zebardast-dev/helix-starter#quick-start), then use the [public documentation portal](https://helix.runflare.run/) for guides. The current source branch and the published docs can describe different versions; check the changelog when they differ.
 
 ## Credits
 
