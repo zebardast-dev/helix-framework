@@ -7,9 +7,22 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-11
+
 ### Changed
 
-- PHP 8.2 is now the minimum supported version.
+- PHP 8.2 is now the minimum supported version. Use the previous major if your site cannot upgrade PHP yet.
+- Resolve asset paths from the Starter configuration and keep conditional preloads scoped to the pages that use them.
+
+### Fixed
+
+- Use native WordPress content rendering for password-protected posts.
+- Use WooCommerce's native product state and price output.
+- Correct CLI help routing, theme version reporting, and an Inspector deprecation.
+
+### Security
+
+- Keep Blade exception details out of public responses. When debug logging is enabled, emit only a fixed diagnostic marker.
 
 ## [1.2.1] - 2026-08-22
 
@@ -176,7 +189,8 @@ Initial release.
 - Inspector debug panel with performance, query, view, SEO, error, hook and
   environment collectors.
 
-[Unreleased]: https://github.com/zebardast-dev/helix-framework/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/zebardast-dev/helix-framework/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/zebardast-dev/helix-framework/compare/v1.2.1...v2.0.0
 [1.2.1]: https://github.com/zebardast-dev/helix-framework/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/zebardast-dev/helix-framework/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/zebardast-dev/helix-framework/compare/v1.0.3...v1.1.0
