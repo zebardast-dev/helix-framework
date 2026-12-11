@@ -26,9 +26,14 @@ class Renderer
             $data   = ComposerManager::run($view, $data);
             $output = view($view, $data)->render();
 
-        } catch (Throwable $e) {
-            error_log('[Helix Renderer] ' . $e->getMessage());
-            return defined('WP_DEBUG') && WP_DEBUG ? 'Error: ' . $e->getMessage() : '';
+        } catch (Throwable) {
+            // Exception text can contain private values or host paths.
+            // Keep the event generic even when WordPress logging is enabled.
+            if (defined('WP_DEBUG') && WP_DEBUG && defined('WP_DEBUG_LOG') && WP_DEBUG_LOG) {
+                error_log('[Helix Renderer] View rendering failed.');
+            }
+
+            return esc_html__('This content is temporarily unavailable.', 'helix');
         } finally {
             if ($post) wp_reset_postdata();
         }
