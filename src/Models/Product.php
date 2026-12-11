@@ -28,11 +28,21 @@ class Product extends BasePost
 
     public function isOnSale(): bool
     {
+        $product = $this->wc();
+        if ($product instanceof \WC_Product) {
+            return $product->is_on_sale();
+        }
+
         return $this->salePrice() > 0 && $this->salePrice() < $this->regularPrice();
     }
 
     public function priceHtml(): string
     {
+        $product = $this->wc();
+        if ($product instanceof \WC_Product) {
+            return $product->get_price_html();
+        }
+
         return function_exists('wc_price') ? wc_price($this->price()) : (string) $this->price();
     }
 
@@ -107,7 +117,12 @@ class Product extends BasePost
         return array_values($images);
     }
 
-    public function isFeatured(): bool    { return $this->meta('_featured') === 'yes'; }
+    public function isFeatured(): bool
+    {
+        $product = $this->wc();
+        return $product instanceof \WC_Product ? $product->is_featured() : $this->meta('_featured') === 'yes';
+    }
+
     public function isVirtual(): bool     { return $this->meta('_virtual') === 'yes'; }
     public function isDownloadable(): bool{ return $this->meta('_downloadable') === 'yes'; }
     public function rating(): float       { return (float) $this->meta('_average_rating'); }

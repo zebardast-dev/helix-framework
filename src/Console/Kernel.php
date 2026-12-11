@@ -35,10 +35,17 @@ class Kernel
     {
         $name = $this->argv[1] ?? null;
 
-        if (!$name || $name === 'list') {
+        $options = array_slice($this->argv, 2);
+        if (!$name || $name === 'list' || (in_array($name, ['help', '--help', '-h'], true) && !$options)) {
             $this->printBanner();
             return 0;
         }
+
+        $help = in_array($name, ['help', '--help', '-h'], true);
+        if ($help) {
+            $name = $options[0];
+        }
+        $help = $help || in_array('--help', $options, true) || in_array('-h', $options, true);
 
         if (!isset($this->commands[$name])) {
             fwrite(STDERR, "\033[31m  Command not found:\033[0m {$name}" . PHP_EOL . PHP_EOL);
@@ -46,7 +53,13 @@ class Kernel
             return 1;
         }
 
-        return (new $this->commands[$name]($this->argv))->handle();
+        $command = new $this->commands[$name]($this->argv);
+        if ($help) {
+            echo trim("Usage: php helix {$name} " . $command->getSynopsis()) . PHP_EOL;
+            echo $command->getDescription() . PHP_EOL;
+            return 0;
+        }
+        return $command->handle();
     }
 
     public function register_many(array $classes): void
@@ -132,6 +145,6 @@ class Kernel
 
     protected function version(): string
     {
-        return defined('THEME_VERSION') ? 'v' . THEME_VERSION : 'v1.0';
+        return defined('HELIX_THEME_VERSION') ? 'v' . HELIX_THEME_VERSION : (defined('THEME_VERSION') ? 'v' . THEME_VERSION : 'v1.0');
     }
 }
