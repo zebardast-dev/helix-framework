@@ -59,7 +59,7 @@ abstract class BasePost
 
     public function content(): string
     {
-        return apply_filters('the_content', $this->post->post_content);
+        return apply_filters('the_content', get_the_content(null, false, $this->post));
     }
 
     public function date(string $format = 'Y-m-d'): string
