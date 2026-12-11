@@ -79,7 +79,7 @@ class ErrorCollector implements CollectorInterface
             E_USER_NOTICE       => 'E_USER_NOTICE',
             E_USER_DEPRECATED   => 'E_USER_DEPRECATED',
             E_RECOVERABLE_ERROR => 'E_RECOVERABLE_ERROR',
-            E_STRICT            => 'E_STRICT',
+            2048                => 'E_STRICT', // Legacy level; the constant is deprecated on PHP 8.4+.
             E_PARSE             => 'E_PARSE',
             E_CORE_ERROR        => 'E_CORE_ERROR',
             E_COMPILE_ERROR     => 'E_COMPILE_ERROR',
